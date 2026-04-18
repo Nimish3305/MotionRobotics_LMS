@@ -1,0 +1,26 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Reports{% endblock %}{% block page_title %}📊 Reports{% endblock %}
+{% block content %}
+<div class="fw-700 mb-2">📝 Exam Results ({{ attempts|length }})</div>
+<div class="card mb-3" style="padding:0;"><div class="table-wrap"><table>
+  <thead><tr><th>Student</th><th>Exam</th><th>Score</th><th>Result</th><th>Date</th></tr></thead>
+  <tbody>{% for a in attempts %}
+  <tr>
+    <td class="fw-700 text-sm">{{ a.student.full_name }}</td>
+    <td class="text-sm">{{ a.exam.title }}</td>
+    <td class="text-sm"><strong>{{ a.score }}/{{ a.total }}</strong> ({{ a.percentage }}%)</td>
+    <td><span class="badge {% if a.passed %}badge-success{% else %}badge-danger{% endif %}">{{ "✅ Passed" if a.passed else "❌ Failed" }}</span></td>
+    <td class="text-xs text-muted">{{ a.completed_at.strftime("%b %d, %Y") }}</td>
+  </tr>{% else %}<tr><td colspan="5" style="text-align:center;padding:2.5rem;color:var(--text3);">No attempts yet</td></tr>{% endfor %}
+  </tbody></table></div></div>
+<div class="fw-700 mb-2">🏆 Certificates ({{ certs|length }})</div>
+<div class="card" style="padding:0;"><div class="table-wrap"><table>
+  <thead><tr><th>Student</th><th>Level</th><th>Cert No.</th><th>Issued</th></tr></thead>
+  <tbody>{% for c in certs %}
+  <tr>
+    <td class="fw-700 text-sm">{{ c.student.full_name }}</td>
+    <td><span class="level-pill" style="font-size:.7rem;padding:.18rem .6rem;">{{ c.level }}</span></td>
+    <td class="text-xs text-muted">{{ c.cert_number }}</td>
+    <td class="text-xs text-muted">{{ c.issued_at.strftime("%b %d, %Y") }}</td>
+  </tr>{% else %}<tr><td colspan="4" style="text-align:center;padding:2.5rem;color:var(--text3);">No certificates issued</td></tr>{% endfor %}
+  </tbody></table></div></div>{% endblock %}

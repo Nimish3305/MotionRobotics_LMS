@@ -1,0 +1,31 @@
+{% extends 'student/base_student.html' %}
+{% block title %}Result — {{ attempt.exam.title }}{% endblock %}
+{% block content %}
+<div class="card mb-3" style="background:{% if attempt.passed %}linear-gradient(135deg,var(--accent),#059669){% else %}linear-gradient(135deg,var(--primary),var(--purple)){% endif %};color:#fff;text-align:center;padding:2.25rem;">
+  <div style="font-size:3.5rem;margin-bottom:.7rem;">{% if attempt.passed %}🏆{% else %}💪{% endif %}</div>
+  <h2 style="color:#fff;font-size:1.6rem;font-weight:900;margin-bottom:.3rem;">{% if attempt.passed %}Congratulations! Passed!{% else %}Keep Going! You Can Do It!{% endif %}</h2>
+  <p style="opacity:.82;margin-bottom:1.4rem;font-size:.9rem;">{{ attempt.exam.title }}</p>
+  <div style="display:flex;justify-content:center;gap:2.5rem;flex-wrap:wrap;">
+    {% for val,lbl in [(attempt.percentage|string+'%','Score'),(attempt.score|string+'/'+attempt.total|string,'Points'),(attempt.exam.passing_score|string+'%','Pass Mark')] %}
+    <div><div style="font-family:'Poppins',sans-serif;font-size:2rem;font-weight:900;">{{ val }}</div><div style="font-size:.78rem;opacity:.82;font-weight:700;">{{ lbl }}</div></div>{% endfor %}
+  </div>
+</div>
+<div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-bottom:1.5rem;">
+  <a href="{{ url_for('student_results') }}" class="btn btn-primary">← All Results</a>
+  <a href="{{ url_for('student_exams') }}" class="btn btn-ghost">📝 Exams</a>
+  <a href="{{ url_for('student_dashboard') }}" class="btn btn-ghost">🏠 Dashboard</a>
+</div>
+<div class="fw-700 mb-2">📋 Question Review</div>
+{% for q in questions %}
+<div class="card mb-2" style="border-left:4px solid {% if q.is_correct %}var(--accent){% else %}var(--danger){% endif %};padding:1.1rem;">
+  <div style="display:flex;align-items:center;gap:.55rem;margin-bottom:.7rem;">
+    <div style="width:26px;height:26px;background:{% if q.is_correct %}var(--accent){% else %}var(--danger){% endif %};color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.75rem;flex-shrink:0;">{{ loop.index }}</div>
+    <div class="fw-700 text-sm">{{ q.question_text }}</div>
+    <span class="badge {% if q.is_correct %}badge-success{% else %}badge-danger{% endif %}" style="margin-left:auto;flex-shrink:0;">{% if q.is_correct %}✅ Correct{% else %}❌ Wrong{% endif %}</span>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:.3rem;margin-left:2rem;">
+  {% for opt in q.options_list %}
+  <div style="padding:.38rem .75rem;border-radius:var(--radius-sm);font-size:.82rem;font-weight:{% if opt==q.correct %}700{% else %}400{% endif %};background:{% if opt==q.correct %}rgba(16,185,129,.15){% elif opt==q.student_answer and not q.is_correct %}rgba(239,68,68,.15){% else %}var(--bg3){% endif %};color:{% if opt==q.correct %}var(--accent){% elif opt==q.student_answer and not q.is_correct %}var(--danger){% else %}var(--text2){% endif %};">
+    {% if opt==q.correct %}✅ {% elif opt==q.student_answer and not q.is_correct %}❌ {% else %}○ {% endif %}{{ opt }}{% if opt==q.student_answer and not q.is_correct %} <span style="float:right;font-size:.72rem;">(Your answer)</span>{% endif %}
+  </div>{% endfor %}</div>
+</div>{% endfor %}{% endblock %}

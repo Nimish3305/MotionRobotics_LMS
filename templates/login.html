@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Sign In — Motion Robotics LMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+  <style>
+    body{display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--bg);}
+    .ls{display:grid;grid-template-columns:1fr 1fr;min-height:100vh;width:100%;max-width:1100px;margin:auto;border-radius:var(--radius-xl);overflow:hidden;box-shadow:var(--shadow-lg);}
+    .ll{background:linear-gradient(135deg,#0B1120,#1a1060);padding:3rem;display:flex;flex-direction:column;justify-content:center;color:#fff;}
+    .lr{background:var(--bg2);padding:3rem;display:flex;flex-direction:column;justify-content:center;}
+    .ll-logo{max-width:200px;margin-bottom:2rem;background:#fff;border-radius:6px;padding:4px;}
+    .ll-h2{font-size:2rem;font-weight:900;font-family:'Poppins',sans-serif;margin-bottom:.75rem;}
+    .ll-h2 span{background:linear-gradient(135deg,#818CF8,#C084FC);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+    .ll-p{color:rgba(255,255,255,.7);font-size:.95rem;line-height:1.7;max-width:360px;}
+    .ll-levels{margin-top:1.5rem;display:flex;flex-direction:column;gap:.45rem;}
+    .ll-level{display:flex;align-items:center;gap:.65rem;font-size:.83rem;color:rgba(255,255,255,.8);}
+    .ll-dot{width:7px;height:7px;border-radius:50%;background:var(--primary);flex-shrink:0;}
+    .role-tabs{display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:1.4rem;}
+    .role-tab{flex:1;min-width:70px;padding:.48rem .4rem;border-radius:var(--radius);text-align:center;font-size:.75rem;font-weight:700;cursor:pointer;border:2px solid var(--border);color:var(--text3);transition:all .2s;background:var(--bg3);}
+    .role-tab.active,.role-tab:hover{border-color:var(--primary);color:var(--primary);background:rgba(79,70,229,.08);}
+    .demo-chips{display:flex;gap:.35rem;flex-wrap:wrap;margin-top:1.1rem;}
+    .demo-chip{padding:.26rem .65rem;border-radius:var(--radius-full);background:var(--bg3);border:1px solid var(--border);font-size:.73rem;font-weight:600;cursor:pointer;transition:all .2s;}
+    .demo-chip:hover{background:var(--primary);color:#fff;border-color:var(--primary);}
+    .back-link{font-size:.82rem;color:var(--text3);display:inline-flex;align-items:center;gap:.35rem;margin-bottom:1.75rem;transition:color .2s;}
+    .back-link:hover{color:var(--primary);}
+    .tfloat{position:fixed;top:1rem;right:1rem;}
+    @media(max-width:768px){.ls{grid-template-columns:1fr;}.ll{display:none;}}
+  </style>
+</head>
+<body>
+<button class="theme-btn tfloat" onclick="toggleTheme()"><span class="theme-icon">🌙</span></button>
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div style="position:fixed;top:1rem;left:50%;transform:translateX(-50%);z-index:999;width:360px;">
+    {% for cat,msg in messages %}
+    <div class="flash flash-{{ cat }}">
+      <span>{% if cat=='success' %}✅{% elif cat=='error' %}❌{% else %}ℹ️{% endif %}</span>
+      <span>{{ msg }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+<div class="ls">
+  <div class="ll">
+    <img src="{{ url_for('static', filename='logo.png') }}" alt="Motion Robotics" class="ll-logo">
+    <h2 class="ll-h2">Opportunity for<br><span>Innovation</span></h2>
+    <p class="ll-p">The complete LMS for robotics education — from mechanical basics to wireless IoT.</p>
+    <div class="ll-levels">
+      {% for l in ['Mech Tech','Electronics','Electro Mechanical','Digi-Coding','Digi-Sense','Wireless & IoT'] %}
+      <div class="ll-level"><div class="ll-dot"></div>Level {{ loop.index }}: {{ l }}</div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="lr">
+    <a href="{{ url_for('index') }}" class="back-link">← Back to Home</a>
+    <div class="role-tabs">
+      <div class="role-tab {% if role=='superadmin' %}active{% endif %}" onclick="setRole(this)">👑 Super</div>
+      <div class="role-tab {% if role=='admin' %}active{% endif %}" onclick="setRole(this)">🛡️ Admin</div>
+      <div class="role-tab {% if role=='teacher' %}active{% endif %}" onclick="setRole(this)">🎓 Teacher</div>
+      <div class="role-tab {% if not role or role=='student' %}active{% endif %}" onclick="setRole(this)">👤 Student</div>
+    </div>
+    <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:.3rem;">Welcome back!</h2>
+    <p style="font-size:.875rem;color:var(--text3);margin-bottom:1.5rem;">Sign in to your Motion Robotics account</p>
+    <form method="POST" action="{{ url_for('login') }}">
+      <div class="form-group">
+        <label class="form-label">📧 Email Address</label>
+        <input type="email" name="email" class="form-control" placeholder="your@email.com" required autofocus style="font-size:1rem;">
+      </div>
+      <div class="form-group" style="position:relative;">
+        <label class="form-label">🔒 Password</label>
+        <input type="password" name="password" id="pwdInput" class="form-control" placeholder="Enter your password" required style="font-size:1rem;padding-right:3rem;">
+        <button type="button" onclick="togglePwd()" style="position:absolute;right:1rem;bottom:.7rem;font-size:1.1rem;background:none;border:none;cursor:pointer;" id="pwdEye">👁️</button>
+      </div>
+      <button type="submit" class="btn btn-primary w-full" style="justify-content:center;padding:.8rem;font-size:1rem;">Sign In →</button>
+    </form>
+    {% if show_demo %}
+    <div class="demo-chips">
+      <span style="font-size:.73rem;color:var(--text3);font-weight:600;align-self:center;">Demo:</span>
+      <span class="demo-chip" onclick="fill('superadmin@motionrobotics.in','super123')">👑 Super</span>
+      <span class="demo-chip" onclick="fill('admin@motionrobotics.in','admin123')">🛡️ Admin</span>
+      <span class="demo-chip" onclick="fill('teacher@motionrobotics.in','teacher123')">🎓 Teacher</span>
+      <span class="demo-chip" onclick="fill('student@motionrobotics.in','student123')">👤 Student</span>
+    </div>
+    {% endif %}
+  </div>
+</div>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script>
+function fill(e,p){document.querySelector('input[name="email"]').value=e;document.getElementById('pwdInput').value=p;}
+function togglePwd(){const i=document.getElementById('pwdInput'),e=document.getElementById('pwdEye');i.type=i.type==='password'?'text':'password';e.textContent=i.type==='password'?'👁️':'🙈';}
+function setRole(el){document.querySelectorAll('.role-tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');}
+</script>
+</body>
+</html>

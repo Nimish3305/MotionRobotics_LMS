@@ -1,0 +1,23 @@
+{% extends 'superadmin/base_sa.html' %}
+{% block title %}Certificate — {{ student.full_name }}{% endblock %}
+{% block page_title %}🏆 Issue Certificate{% endblock %}
+{% block content %}
+<div style="max-width:720px;margin:0 auto;">
+  <a href="{{ url_for('sa_certificates') }}" class="btn btn-ghost btn-sm mb-3">← Back</a>
+  <div class="card" style="text-align:center;padding:3rem 2rem;border:3px solid var(--warning);position:relative;overflow:hidden;">
+    <div style="position:absolute;top:-30px;right:-30px;font-size:8rem;opacity:.05;">🏆</div>
+    <img src="{{ url_for('static', filename='logo.png') }}" alt="Motion Robotics" style="max-width:180px;margin-bottom:1.5rem;background:#fff;border-radius:6px;padding:4px;">
+    <div style="font-size:.8rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.5rem;">Certificate of Completion</div>
+    <div style="font-size:1rem;color:var(--text2);margin-bottom:.5rem;">This certifies that</div>
+    <div style="font-family:'Poppins',sans-serif;font-size:2.5rem;font-weight:900;color:var(--primary);margin-bottom:.5rem;">{{ student.full_name or student.username }}</div>
+    <div style="font-size:.9rem;color:var(--text2);margin-bottom:.75rem;">from <strong>{{ student.institute.name if student.institute else 'Motion Robotics' }}</strong> — {{ cls.name if cls else '' }} — has successfully completed</div>
+    <div class="level-pill" style="font-size:1rem;padding:.5rem 1.5rem;display:inline-flex;margin-bottom:1rem;">🤖 {{ level }}</div>
+    <div style="font-size:.9rem;color:var(--text2);margin-bottom:.5rem;"><strong>{{ approved }}</strong> experiments · <strong>{{ passed_exams }}</strong> exam(s) passed</div>
+    <div style="font-size:.82rem;color:var(--text3);margin-bottom:1.5rem;">{{ now.strftime('%B %d, %Y') if now else '' }} · Motion Robotics · Opportunity for Innovation</div>
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+      <button onclick="window.print()" class="btn btn-warning">🖨️ Print Certificate</button>
+      <a href="{{ url_for('sa_certificates') }}" class="btn btn-ghost">← Back</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

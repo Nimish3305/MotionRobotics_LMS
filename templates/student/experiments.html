@@ -1,0 +1,21 @@
+{% extends 'student/base_student.html' %}
+{% block title %}Experiments — Student{% endblock %}
+{% block content %}
+<div class="page-header"><div class="page-title-wrap"><div class="page-icon" style="background:rgba(79,70,229,.12);">🔬</div>
+<div><div class="page-h1">Experiments</div><div class="page-sub">{% if cls %}{{ exp_data|selectattr("is_unlocked","true")|list|length if false else exp_data|length }} experiments by your teacher{% else %}No class assigned{% endif %}</div></div></div></div>
+{% if not cls %}<div class="card"><div class="empty-state"><span class="empty-icon">🔬</span><div class="empty-title">No class assigned</div></div></div>
+{% elif not exp_data %}<div class="card"><div class="empty-state"><span class="empty-icon">🔒</span><div class="empty-title">No experiments unlocked yet</div><div class="empty-desc">Your teacher will unlock experiments soon!</div></div></div>
+{% else %}<div style="display:flex;flex-direction:column;gap:.65rem;">{% for ed in exp_data %}
+<div class="exp-item" style="{% if ed.is_approved %}border-color:var(--accent);{% elif ed.is_pending %}border-color:var(--warning);{% endif %}">
+  <div class="exp-num" style="background:{% if ed.is_approved %}var(--accent){% elif ed.is_pending %}var(--warning){% else %}var(--primary){% endif %};">{{ ed.exp.exp_number }}</div>
+  <div class="exp-info"><div style="display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;"><div class="exp-title">#{{ ed.exp.exp_number }}: {{ ed.exp.title }}</div>
+    {% if ed.is_approved %}<span class="badge badge-success">✅ Approved</span>{% elif ed.is_pending %}<span class="badge badge-warning">⏳ Pending</span>{% endif %}
+  </div><div class="exp-desc">{{ ed.exp.description or "" }}</div>
+  <div class="text-xs text-muted" style="margin-top:.2rem;">⏱️ 30 min{% if ed.unlock and ed.unlock.deadline %} · Due: {{ ed.unlock.deadline.strftime("%b %d, %Y") }}{% endif %}</div></div>
+  <div style="display:flex;gap:.45rem;flex-shrink:0;">
+    {% if ed.exp.video_url %}<a href="{{ ed.exp.video_url }}" target="_blank" class="btn btn-primary btn-sm">▶️ Watch</a>{% endif %}
+    {% if ed.is_approved %}<span class="btn btn-success btn-sm" style="cursor:default;">✅ Done</span>
+    {% elif ed.is_pending %}<span class="btn btn-warning btn-sm" style="cursor:default;">⏳ Pending</span>
+    {% else %}<form method="POST" action="{{ url_for('student_submit_experiment', eid=ed.exp.id) }}"><button class="btn btn-primary btn-sm">▶️ Start</button></form>{% endif %}
+  </div>
+</div>{% endfor %}</div>{% endif %}{% endblock %}

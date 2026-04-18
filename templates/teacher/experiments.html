@@ -1,0 +1,46 @@
+{% extends 'teacher/base_teacher.html' %}
+{% block title %}{{ cls.name }} Experiments{% endblock %}
+{% block content %}
+<div class="mb-2"><a href="{{ url_for('teacher_dashboard') }}" class="btn btn-ghost btn-sm">← Dashboard</a></div>
+<div class="card mb-3"><div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+  <div style="display:flex;align-items:center;gap:.85rem;"><div class="page-icon" style="background:rgba(79,70,229,.12);">📚</div>
+  <div><div style="font-size:1.2rem;font-weight:800;">{{ cls.name }}</div><div class="text-sm text-muted">Manage experiments for this class</div></div></div>
+  {% if cls.robotics_level %}<span class="level-pill">🤖 {{ cls.robotics_level }}</span>{% endif %}
+</div>
+<div style="display:flex;gap:2rem;margin-top:1rem;flex-wrap:wrap;" class="text-sm">
+  <span>📋 <strong>{{ exp_data|length }}</strong> Total</span>
+  <span>🔓 <strong>{{ exp_data|selectattr("is_unlocked")|list|length }}</strong> Unlocked</span>
+  <span>🔒 <strong>{{ exp_data|rejectattr("is_unlocked")|list|length }}</strong> Locked</span>
+</div></div>
+{% if exp_data %}<div style="display:flex;flex-direction:column;gap:.6rem;">
+{% for ed in exp_data %}
+<div class="exp-item" style="{% if ed.is_unlocked %}border-color:var(--accent);{% endif %}">
+  <div class="exp-num" style="background:{% if ed.is_unlocked %}var(--accent){% else %}var(--text3){% endif %};">{{ ed.exp.exp_number }}</div>
+  <div class="exp-info"><div style="display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;"><div class="exp-title">EXP {{ ed.exp.exp_number }}: {{ ed.exp.title }}</div>
+    {% if ed.is_unlocked %}<span class="badge badge-success">🔓 Unlocked</span>{% else %}<span class="badge badge-danger">🔒 Locked</span>{% endif %}
+  </div><div class="exp-desc">{{ ed.exp.description or "" }}</div>
+  {% if ed.is_unlocked and ed.unlock %}<div class="text-xs text-muted mt-1">📅 Unlocked: {{ ed.unlock.unlocked_at.strftime("%m/%d/%Y, %I:%M %p") }}{% if ed.unlock.deadline %} · Due: {{ ed.unlock.deadline.strftime("%b %d, %Y") }}{% endif %}</div>{% endif %}</div>
+  <div style="display:flex;gap:.4rem;flex-shrink:0;">
+    {% if ed.exp.video_url %}<a href="{{ ed.exp.video_url }}" target="_blank" class="btn btn-ghost btn-sm">👁️</a>{% endif %}
+    {% if ed.is_unlocked %}
+    <form method="POST" action="{{ url_for('teacher_lock_experiment', cid=cls.id, eid=ed.exp.id) }}"><button class="btn btn-danger btn-sm">🔒</button></form>
+    {% else %}
+    <button class="btn btn-success btn-sm" onclick="doUnlock({{ ed.exp.id }},'{{ ed.exp.title|e }}')">🔓 Unlock</button>{% endif %}
+  </div>
+</div>{% endfor %}</div>
+{% else %}<div class="card"><div class="empty-state"><span class="empty-icon">🔬</span><div class="empty-title">No experiments</div><div class="empty-desc">{% if not cls.robotics_level %}Class has no level assigned.{% else %}No experiments for this level.{% endif %}</div></div></div>{% endif %}
+<div class="modal-overlay hidden" id="unlockModal"><div class="modal">
+  <div class="modal-header"><div class="modal-title">🔓 Unlock Experiment</div><button class="modal-close" onclick="closeModal('unlockModal')">×</button></div>
+  <div id="unlockName" class="text-sm text-muted mb-2"></div>
+  <form method="POST" id="unlockForm">
+    <div class="form-group"><label class="form-label">Deadline (optional)</label><input type="datetime-local" name="deadline" class="form-control"><div class="form-hint">Leave blank for no deadline</div></div>
+    <div style="display:flex;gap:.75rem;"><button class="btn btn-success">🔓 Unlock</button><button class="btn btn-ghost" type="button" onclick="closeModal('unlockModal')">Cancel</button></div>
+  </form>
+</div></div>
+{% block scripts %}<script>
+function doUnlock(id,title){
+  document.getElementById('unlockName').textContent=title;
+  document.getElementById('unlockForm').action=`/teacher/class/{{ cls.id }}/experiment/${id}/unlock`;
+  openModal('unlockModal');
+}
+</script>{% endblock %}{% endblock %}

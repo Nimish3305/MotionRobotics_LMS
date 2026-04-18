@@ -1,0 +1,58 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block page_title %}🛡️ Admin Dashboard{% endblock %}
+{% block content %}
+{% if inst %}
+<div class="welcome-banner">
+  <h2 class="welcome-h2">{{ inst.name }}</h2>
+  <div class="welcome-sub">Institute Admin — Full control of your institute</div>
+  <div class="welcome-tag">🏫 {{ inst.code }}</div>
+</div>
+{% if inst.access_until %}
+<div class="card mb-3" style="border-left:4px solid var(--warning);background:var(--flash-warning-bg);padding:.85rem 1rem;">
+  <div class="text-sm" style="color:var(--flash-warning-c);">⏰ Institute content access expires: <strong>{{ inst.access_until.strftime('%B %d, %Y') }}</strong></div>
+</div>
+{% endif %}
+{% endif %}
+<div class="stats-row">
+  <div class="stat-card"><div class="stat-icon" style="background:rgba(79,70,229,.12);">📚</div><div><div class="stat-number" data-count="{{ total_classes }}">{{ total_classes }}</div><div class="stat-label">Classes</div></div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:rgba(14,165,233,.12);">🎓</div><div><div class="stat-number" data-count="{{ total_teachers }}">{{ total_teachers }}</div><div class="stat-label">Teachers</div></div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:rgba(16,185,129,.12);">👤</div><div><div class="stat-number" data-count="{{ total_students }}">{{ total_students }}</div><div class="stat-label">Students</div></div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:rgba(239,68,68,.12);">📝</div><div><div class="stat-number" data-count="{{ total_exams }}">{{ total_exams }}</div><div class="stat-label">Exams</div></div></div>
+</div>
+<div class="grid-2">
+  <div class="card">
+    <div class="fw-700 mb-3" style="font-size:1rem;">⚡ Quick Actions</div>
+    <div style="display:flex;flex-direction:column;gap:.55rem;">
+      {% for href,icon,title,sub in [
+        (url_for('admin_classes'),'📚','Manage Classes','Add classes & assign robotics levels'),
+        (url_for('admin_teachers'),'🎓','Manage Teachers','Add & assign teachers to classes'),
+        (url_for('admin_students'),'👤','Manage Students','Enroll students with roll numbers'),
+        (url_for('admin_exams'),'📝','View Exams','Check & publish exams for your levels'),
+        (url_for('admin_reports'),'📊','Reports','Student progress & exam results'),
+      ] %}
+      <a href="{{ href }}" class="quick-action"><div class="qa-icon">{{ icon }}</div><div><div class="qa-title">{{ title }}</div><div class="qa-sub">{{ sub }}</div></div></a>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="card">
+    <div class="flex-between mb-2">
+      <div class="fw-700" style="font-size:1rem;">👥 Recent Students</div>
+      <a href="{{ url_for('admin_students') }}" class="btn btn-ghost btn-sm">View All</a>
+    </div>
+    {% if recent_students %}
+    <div style="display:flex;flex-direction:column;gap:.55rem;">
+      {% for s in recent_students %}
+      <div style="display:flex;align-items:center;gap:.75rem;padding:.65rem;background:var(--bg3);border-radius:var(--radius);">
+        <div class="avatar" style="background:{{ s.avatar_color }};width:34px;height:34px;font-size:.82rem;">{{ (s.full_name or s.username)[0].upper() }}</div>
+        <div style="flex:1;"><div class="fw-700 text-sm">{{ s.full_name or s.username }}</div><div class="text-xs text-muted">{{ s.roll_number or s.email }}</div></div>
+        {% for sc in s.student_classes %}<span class="badge badge-primary" style="font-size:.7rem;">{{ sc.cls.name }}</span>{% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state" style="padding:2rem;"><span class="empty-icon">👤</span><div class="empty-desc">No students yet</div></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

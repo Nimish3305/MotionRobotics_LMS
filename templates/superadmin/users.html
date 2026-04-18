@@ -1,0 +1,102 @@
+{% extends 'superadmin/base_sa.html' %}
+{% block title %}All Users{% endblock %}
+{% block page_title %}👥 All Users{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-title-wrap"><div class="page-icon si-sky">👥</div><div><div class="page-h1">All Users</div><div class="page-sub">Manage users across all institutes</div></div></div>
+  <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+    <button class="btn btn-outline" onclick="openModal('bulkModal')">📤 Bulk Import</button>
+    <button class="btn btn-primary" onclick="openModal('addUserModal')">+ Add User</button>
+  </div>
+</div>
+<!-- Filter bar -->
+<form method="GET" style="display:flex;gap:.75rem;flex-wrap:wrap;margin-bottom:1.25rem;">
+  <div class="search-wrap" style="flex:1;min-width:180px;"><span class="search-icon">🔍</span><input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search name or email…"></div>
+  <select name="role" class="form-control" style="width:140px;"><option value="">All Roles</option>
+    {% for r in ['admin','teacher','student'] %}<option value="{{ r }}" {% if role_f==r %}selected{% endif %}>{{ r.title() }}</option>{% endfor %}</select>
+  <select name="institute_id" class="form-control" style="width:180px;"><option value="">All Institutes</option>
+    {% for inst in institutes %}<option value="{{ inst.id }}" {% if inst_f==inst.id|string %}selected{% endif %}>{{ inst.name }}</option>{% endfor %}</select>
+  <button class="btn btn-primary" type="submit">Filter</button>
+</form>
+{% if users %}
+<div style="display:flex;flex-direction:column;gap:.55rem;">
+  {% for u in users %}
+  <div class="item-row">
+    <div class="avatar" style="background:{{ u.avatar_color }};">{{ (u.full_name or u.username)[0].upper() }}</div>
+    <div class="item-info">
+      <div class="item-title">{{ u.full_name or u.username }}</div>
+      <div class="item-meta">📧 {{ u.email }} {% if u.roll_number %}· 🏷️ {{ u.roll_number }}{% endif %} {% if u.institute %}· 🏫 {{ u.institute.name }}{% endif %}</div>
+    </div>
+    <span class="badge badge-{% if u.role=='admin' %}blue{% elif u.role=='teacher' %}primary{% else %}warning{% endif %}">{{ u.role.title() }}</span>
+    <span class="badge {% if u.is_active %}badge-success{% else %}badge-danger{% endif %}">{{ '✅' if u.is_active else '⛔' }}</span>
+    <div class="item-actions">
+      <button class="btn btn-ghost btn-sm" onclick="openResetModal({{ u.id }},'{{ u.full_name or u.email }}')">🔑</button>
+      <form method="POST" action="{{ url_for('sa_toggle_user', uid=u.id) }}"><button class="btn btn-icon btn-ghost" type="submit">{{ '🔴' if u.is_active else '🟢' }}</button></form>
+      <form method="POST" action="{{ url_for('sa_delete_user', uid=u.id) }}" data-confirm="Delete {{ u.full_name }}?"><button class="btn btn-icon btn-ghost">🗑️</button></form>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card"><div class="empty-state"><span class="empty-icon">👥</span><div class="empty-title">No users found</div></div></div>
+{% endif %}
+
+<!-- Add User Modal -->
+<div class="modal-overlay hidden" id="addUserModal">
+  <div class="modal" style="max-width:540px;">
+    <div class="modal-header"><div class="modal-title">+ Add User</div><button class="modal-close" onclick="closeModal('addUserModal')">×</button></div>
+    <form method="POST" action="{{ url_for('sa_add_user') }}">
+      <div class="grid-2">
+        <div class="form-group"><label class="form-label">Full Name *</label><input type="text" name="full_name" class="form-control" required></div>
+        <div class="form-group"><label class="form-label">Email *</label><input type="email" name="email" class="form-control" required></div>
+        <div class="form-group"><label class="form-label">Password *</label><input type="password" name="password" class="form-control" required minlength="6"></div>
+        <div class="form-group"><label class="form-label">Role</label>
+          <select name="role" class="form-control"><option value="admin">Admin</option><option value="teacher">Teacher</option><option value="student">Student</option></select></div>
+      </div>
+      <div class="form-group"><label class="form-label">Institute</label>
+        <select name="institute_id" class="form-control"><option value="">None</option>{% for inst in institutes %}<option value="{{ inst.id }}">{{ inst.name }}</option>{% endfor %}</select></div>
+      <div style="display:flex;gap:.75rem;"><button class="btn btn-primary" type="submit">+ Add</button><button class="btn btn-ghost" type="button" onclick="closeModal('addUserModal')">Cancel</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- Bulk Import Modal -->
+<div class="modal-overlay hidden" id="bulkModal">
+  <div class="modal" style="max-width:520px;">
+    <div class="modal-header"><div class="modal-title">📤 Bulk Import Users</div><button class="modal-close" onclick="closeModal('bulkModal')">×</button></div>
+    <form method="POST" action="{{ url_for('sa_bulk_users') }}" enctype="multipart/form-data">
+      <div class="card" style="background:var(--bg3);padding:.85rem;margin-bottom:1rem;font-size:.82rem;color:var(--text2);">
+        <strong>CSV/XLSX format:</strong> Columns: <code>full_name, email, password</code><br>Default password: <code>Pass@123</code> if not provided.
+      </div>
+      <div class="grid-2">
+        <div class="form-group"><label class="form-label">Role</label>
+          <select name="role" class="form-control"><option value="admin">Admin</option><option value="teacher">Teacher</option><option value="student">Student</option></select></div>
+        <div class="form-group"><label class="form-label">Institute</label>
+          <select name="institute_id" class="form-control"><option value="">None</option>{% for inst in institutes %}<option value="{{ inst.id }}">{{ inst.name }}</option>{% endfor %}</select></div>
+      </div>
+      <div class="form-group"><label class="form-label">Upload File (.csv or .xlsx)</label><input type="file" name="bulk_file" class="form-control" accept=".csv,.xlsx,.xls" required></div>
+      <div style="display:flex;gap:.75rem;"><button class="btn btn-primary" type="submit">📤 Import</button><button class="btn btn-ghost" type="button" onclick="closeModal('bulkModal')">Cancel</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- Reset Password Modal -->
+<div class="modal-overlay hidden" id="resetModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title" id="resetModalTitle">🔑 Reset Password</div><button class="modal-close" onclick="closeModal('resetModal')">×</button></div>
+    <form method="POST" id="resetForm">
+      <div class="form-group"><label class="form-label">New Password *</label><input type="password" name="new_password" class="form-control" required minlength="6" placeholder="Min 6 characters"></div>
+      <div style="display:flex;gap:.75rem;"><button class="btn btn-primary" type="submit">🔑 Reset</button><button class="btn btn-ghost" type="button" onclick="closeModal('resetModal')">Cancel</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function openResetModal(uid,name){
+  document.getElementById('resetModalTitle').textContent='🔑 Reset: '+name;
+  document.getElementById('resetForm').action='/superadmin/users/'+uid+'/reset-password';
+  openModal('resetModal');
+}
+</script>
+{% endblock %}

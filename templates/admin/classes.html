@@ -1,0 +1,35 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Classes{% endblock %}{% block page_title %}📚 Classes{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-title-wrap"><div class="page-icon" style="background:rgba(79,70,229,.12);">📚</div><div><div class="page-h1">Classes</div><div class="page-sub">Manage grades and assign robotics levels</div></div></div>
+  <button class="btn btn-primary" onclick="openModal('addClassModal')">+ Add Class</button>
+</div>
+{% if classes %}<div style="display:flex;flex-direction:column;gap:.6rem;">
+{% for c in classes %}
+<div class="item-row"><div class="item-icon" style="background:rgba(79,70,229,.12);">📚</div>
+<div class="item-info"><div class="item-title">{{ c.name }}</div><div class="item-meta">👤 {{ c.student_classes|length }} students · 🎓 {{ c.teacher_classes|length }} teachers</div></div>
+{% if c.robotics_level %}<span class="level-pill" style="font-size:.72rem;padding:.2rem .65rem;">{{ c.robotics_level.split(": ")[1] }}</span>{% else %}<span class="badge badge-gray">No level</span>{% endif %}
+<div class="item-actions">
+  <form method="POST" action="{{ url_for('admin_set_class_level', cid=c.id) }}" style="display:flex;gap:.4rem;align-items:center;">
+    <select name="level" class="form-control" style="font-size:.76rem;padding:.28rem .55rem;width:auto;">
+      <option value="">No level</option>
+      {% for l in allowed_levels %}<option value="{{ l }}" {% if c.robotics_level==l %}selected{% endif %}>{{ l.split(": ")[1] }}</option>{% endfor %}
+    </select>
+    <button class="btn btn-outline btn-sm">Set</button>
+  </form>
+  <form method="POST" action="{{ url_for('admin_delete_class', cid=c.id) }}" data-confirm="Delete class {{ c.name }}?"><button class="btn btn-icon btn-ghost">🗑️</button></form>
+</div></div>{% endfor %}</div>
+{% else %}<div class="card"><div class="empty-state"><span class="empty-icon">📚</span><div class="empty-title">No classes yet</div></div></div>{% endif %}
+<div class="card mt-3" style="border-left:4px solid var(--primary);">
+  <div class="fw-700 mb-1 text-sm">ℹ️ Allowed Levels for {{ inst.name }}</div>
+  <div style="display:flex;gap:.4rem;flex-wrap:wrap;">{% for l in allowed_levels %}<span class="level-pill" style="font-size:.72rem;padding:.2rem .65rem;">{{ l }}</span>{% else %}<span class="text-muted text-sm">No levels assigned by Super Admin yet.</span>{% endfor %}</div>
+</div>
+<div class="modal-overlay hidden" id="addClassModal"><div class="modal">
+  <div class="modal-header"><div class="modal-title">+ Add Class</div><button class="modal-close" onclick="closeModal('addClassModal')">×</button></div>
+  <form method="POST" action="{{ url_for('admin_add_class') }}">
+    <div class="form-group"><label class="form-label">Class Name *</label><input type="text" name="name" class="form-control" required placeholder="e.g. Grade 5A"></div>
+    <div class="form-group"><label class="form-label">Robotics Level</label><select name="level" class="form-control"><option value="">No level assigned</option>{% for l in allowed_levels %}<option value="{{ l }}">{{ l }}</option>{% endfor %}</select></div>
+    <div style="display:flex;gap:.75rem;"><button class="btn btn-primary">+ Add</button><button class="btn btn-ghost" type="button" onclick="closeModal('addClassModal')">Cancel</button></div>
+  </form>
+</div></div>{% endblock %}

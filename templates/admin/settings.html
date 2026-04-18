@@ -1,0 +1,31 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Settings{% endblock %}
+{% block page_title %}⚙️ Settings{% endblock %}
+{% block content %}
+<div style="max-width:600px;">
+  <form method="POST">
+    <div class="card mb-3">
+      <div class="fw-700 mb-3" style="font-size:1rem;">🎨 Appearance</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:1rem;background:var(--bg3);border-radius:var(--radius);border:1px solid var(--border);margin-bottom:.75rem;">
+        <div><div class="fw-700 text-sm">Show Demo Account Buttons</div><div class="text-xs text-muted">Display quick-fill demo credentials on the login page</div></div>
+        <label style="position:relative;display:inline-block;width:48px;height:26px;cursor:pointer;">
+          <input type="checkbox" name="show_demo" id="demoToggle" {% if setting.show_demo_buttons %}checked{% endif %} style="opacity:0;width:0;height:0;">
+          <span id="toggleBg" style="position:absolute;inset:0;background:{% if setting.show_demo_buttons %}var(--primary){% else %}var(--border){% endif %};border-radius:13px;transition:.3s;"></span>
+          <span id="toggleDot" style="position:absolute;left:{% if setting.show_demo_buttons %}25px{% else %}3px{% endif %};top:3px;width:20px;height:20px;background:#fff;border-radius:50%;transition:.3s;"></span>
+        </label>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:1rem;background:var(--bg3);border-radius:var(--radius);border:1px solid var(--border);">
+        <div><div class="fw-700 text-sm">Dark Mode</div><div class="text-xs text-muted">Toggle between light and dark themes</div></div>
+        <button class="btn btn-outline btn-sm" type="button" onclick="toggleTheme()"><span class="theme-icon">🌙</span> <span class="theme-label">Dark</span></button>
+      </div>
+    </div>
+    <button class="btn btn-primary" type="submit">💾 Save Settings</button>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const dt=document.getElementById('demoToggle'),bg=document.getElementById('toggleBg'),dot=document.getElementById('toggleDot');
+if(dt) dt.addEventListener('change',()=>{bg.style.background=dt.checked?'var(--primary)':'var(--border)';dot.style.left=dt.checked?'25px':'3px';});
+</script>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Teachers{% endblock %}{% block page_title %}🎓 Teachers{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-title-wrap"><div class="page-icon" style="background:rgba(14,165,233,.12);">🎓</div><div><div class="page-h1">Teachers</div><div class="page-sub">Manage instructor accounts</div></div></div>
+  <div style="display:flex;gap:.5rem;"><button class="btn btn-outline" onclick="openModal('bulkTeacherModal')">📤 Bulk Import</button><button class="btn btn-primary" onclick="openModal('addTeacherModal')">+ Add Teacher</button></div>
+</div>
+<div class="stats-row">
+  <div class="stat-card"><div class="stat-icon" style="background:rgba(14,165,233,.12);">🎓</div><div><div class="stat-number" data-count="{{ total_teachers }}">{{ total_teachers }}</div><div class="stat-label">Total Teachers</div></div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:rgba(16,185,129,.12);">📚</div><div><div class="stat-number" data-count="{{ classes_assigned }}">{{ classes_assigned }}</div><div class="stat-label">Classes Assigned</div></div></div>
+</div>
+{% if teachers %}<div style="display:flex;flex-direction:column;gap:.6rem;">
+{% for t in teachers %}
+<div class="item-row">
+  <div class="avatar" style="background:{{ t.avatar_color }}">{{ (t.full_name or '?')[0].upper() }}</div>
+  <div class="item-info"><div class="item-title">{{ t.full_name }}</div>
+  <div class="item-meta">📧 {{ t.email }}{% if t.phone %} · 📞 {{ t.phone }}{% endif %}</div>
+  {% if t.teacher_classes %}<div class="item-meta" style="margin-top:.2rem;">{% for tc in t.teacher_classes %}<span class="badge badge-primary" style="margin-right:.25rem;">{{ tc.cls.name }}</span>{% endfor %}</div>{% endif %}</div>
+  <form method="POST" action="{{ url_for('admin_delete_teacher', tid=t.id) }}" data-confirm="Delete {{ t.full_name }}?"><button class="btn btn-icon btn-ghost">🗑️</button></form>
+</div>{% endfor %}</div>
+{% else %}<div class="card"><div class="empty-state"><span class="empty-icon">🎓</span><div class="empty-title">No teachers yet</div></div></div>{% endif %}
+<div class="modal-overlay hidden" id="addTeacherModal"><div class="modal modal-lg">
+  <div class="modal-header"><div class="modal-title">+ Add Teacher</div><button class="modal-close" onclick="closeModal('addTeacherModal')">×</button></div>
+  <form method="POST" action="{{ url_for('admin_add_teacher') }}">
+    <div class="grid-2">
+      <div class="form-group"><label class="form-label">Full Name *</label><input type="text" name="full_name" class="form-control" required></div>
+      <div class="form-group"><label class="form-label">Email *</label><input type="email" name="email" class="form-control" required></div>
+      <div class="form-group"><label class="form-label">Password *</label><input type="password" name="password" class="form-control" required minlength="6"></div>
+      <div class="form-group"><label class="form-label">Phone</label><input type="text" name="phone" class="form-control"></div>
+    </div>
+    {% if classes %}<div class="form-group"><label class="form-label">Assign Classes</label>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.4rem;background:var(--bg3);border-radius:var(--radius);padding:.7rem;border:1px solid var(--border);">
+    {% for c in classes %}<label class="form-check"><input type="checkbox" name="class_ids" value="{{ c.id }}"> {{ c.name }}</label>{% endfor %}</div></div>{% endif %}
+    <div style="display:flex;gap:.75rem;"><button class="btn btn-primary">+ Add Teacher</button><button class="btn btn-ghost" type="button" onclick="closeModal('addTeacherModal')">Cancel</button></div>
+  </form>
+</div></div>{% endblock %}

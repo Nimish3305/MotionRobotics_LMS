@@ -1,0 +1,41 @@
+{% extends 'superadmin/base_sa.html' %}
+{% block title %}Exams{% endblock %}
+{% block page_title %}📝 Exams{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-title-wrap"><div class="page-icon si-red">📝</div><div><div class="page-h1">Exams</div><div class="page-sub">Master exam library for all institutes</div></div></div>
+  <button class="btn btn-primary" onclick="openModal('addExamModal')">+ Create Exam</button>
+</div>
+{% if exams %}
+<div style="display:flex;flex-direction:column;gap:.6rem;">
+  {% for e in exams %}
+  <div class="item-row">
+    <div class="item-icon si-red">📝</div>
+    <div class="item-info"><div class="item-title">{{ e.title }}</div><div class="item-meta">⏱️ {{ e.time_limit }} min · ❓ {{ e.questions|length }} questions · 🎯 {{ e.passing_score }}%</div></div>
+    <span class="badge {% if e.status=='published' %}badge-success{% else %}badge-gray{% endif %}">{{ '✅ Published' if e.status=='published' else '📝 Draft' }}</span>
+    <div class="item-actions">
+      <a href="{{ url_for('sa_exam_detail', eid=e.id) }}" class="btn btn-outline btn-sm">✏️ Edit</a>
+      <form method="POST" action="{{ url_for('sa_publish_exam', eid=e.id) }}"><button class="btn {% if e.status=='published' %}btn-warning{% else %}btn-success{% endif %} btn-sm" type="submit">{{ '🔴 Unpublish' if e.status=='published' else '🟢 Publish' }}</button></form>
+      <form method="POST" action="{{ url_for('sa_delete_exam', eid=e.id) }}" data-confirm="Delete?"><button class="btn btn-icon btn-ghost">🗑️</button></form>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card"><div class="empty-state"><span class="empty-icon">📝</span><div class="empty-title">No exams</div></div></div>
+{% endif %}
+<div class="modal-overlay hidden" id="addExamModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">+ Create Exam</div><button class="modal-close" onclick="closeModal('addExamModal')">×</button></div>
+    <form method="POST" action="{{ url_for('sa_add_exam') }}">
+      <div class="form-group"><label class="form-label">Title *</label><input type="text" name="title" class="form-control" required placeholder="e.g. Electronics Final Assessment"></div>
+      <div class="form-group"><label class="form-label">Level</label><select name="level" class="form-control"><option value="">General</option>{% for lvl in ROBOTICS_LEVELS %}<option>{{ lvl }}</option>{% endfor %}</select></div>
+      <div class="grid-2">
+        <div class="form-group"><label class="form-label">Time Limit (min)</label><input type="number" name="time_limit" class="form-control" value="30"></div>
+        <div class="form-group"><label class="form-label">Pass Score (%)</label><input type="number" name="passing_score" class="form-control" value="60"></div>
+      </div>
+      <div style="display:flex;gap:.75rem;"><button class="btn btn-primary" type="submit">+ Create</button><button class="btn btn-ghost" type="button" onclick="closeModal('addExamModal')">Cancel</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

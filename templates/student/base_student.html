@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>{% block title %}Student Portal — Motion Robotics{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <img src="{{ url_for('static', filename='logo.png') }}" alt="Motion Robotics" class="sidebar-logo">
+    </div>
+    {% if current_user and current_user.institute %}
+    <div class="sidebar-context">{{ current_user.institute.code }}</div>
+    {% endif %}
+    <nav class="sidebar-nav">
+      <a href="{{ url_for('student_dashboard') }}"    class="nav-link {% if request.endpoint=='student_dashboard' %}active{% endif %}"><span class="icon">🏠</span> Dashboard</a>
+      <a href="{{ url_for('student_experiments') }}"  class="nav-link {% if request.endpoint=='student_experiments' %}active{% endif %}"><span class="icon">🔬</span> Experiments</a>
+      <a href="{{ url_for('student_books') }}"        class="nav-link {% if request.endpoint=='student_books' %}active{% endif %}"><span class="icon">📘</span> Digital Books</a>
+      <a href="{{ url_for('student_exams') }}"        class="nav-link {% if request.endpoint in ('student_exams','student_take_exam') %}active{% endif %}"><span class="icon">📝</span> Examination</a>
+      <a href="{{ url_for('student_results') }}"      class="nav-link {% if request.endpoint in ('student_results','student_exam_result') %}active{% endif %}"><span class="icon">📊</span> Results</a>
+      <a href="{{ url_for('student_certificate') }}"  class="nav-link {% if request.endpoint=='student_certificate' %}active{% endif %}"><span class="icon">🏆</span> Certificate</a>
+      <a href="{{ url_for('change_password') }}"      class="nav-link {% if request.endpoint=='change_password' %}active{% endif %}"><span class="icon">🔒</span> Change Password</a>
+    </nav>
+    <div class="sidebar-footer">
+      {% if current_user %}
+      <div class="user-card">
+        <div class="avatar" style="background:{{ current_user.avatar_color }};">{{ (current_user.full_name or current_user.username)[0].upper() }}</div>
+        <div><div class="user-name">{{ current_user.full_name or current_user.username }}</div><div class="user-role">Student</div></div>
+      </div>
+      {% endif %}
+      <a href="{{ url_for('logout') }}" class="logout-link"><span>🚪</span> Logout</a>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+  <div class="main-area">
+    <header class="topbar">
+      <button class="hamburger" onclick="toggleSidebar()">☰</button>
+      <div style="flex:1;"></div>
+      <div class="topbar-right">
+        <button class="theme-btn" onclick="toggleTheme()"><span class="theme-icon">🌙</span><span class="theme-label">Dark</span></button>
+        {% if current_user %}
+        <div class="avatar" style="background:{{ current_user.avatar_color }};cursor:default;">{{ (current_user.full_name or current_user.username)[0].upper() }}</div>
+        <div style="line-height:1.3;">
+          <div class="fw-700 text-sm">{{ current_user.full_name or current_user.username }}</div>
+          <div class="text-xs text-muted">{% for sc in current_user.student_classes %}{{ sc.cls.name }}{% endfor %}</div>
+        </div>
+        {% endif %}
+      </div>
+    </header>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      <div class="flash-zone mt-2">
+        {% for cat,msg in messages %}
+        <div class="flash flash-{{ cat }}"><span>{% if cat=='success' %}✅{% elif cat=='error' %}❌{% else %}ℹ️{% endif %}</span><span>{{ msg }}</span><button class="flash-close" onclick="this.parentElement.remove()">×</button></div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    {% endwith %}
+    <main class="page-content">{% block content %}{% endblock %}</main>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,12 @@
+{% extends 'student/base_student.html' %}
+{% block title %}Digital Books{% endblock %}
+{% block content %}
+<div class="page-header"><div class="page-title-wrap"><div class="page-icon" style="background:rgba(14,165,233,.12);">📘</div><div><div class="page-h1">Digital Books</div><div class="page-sub">Study materials for {{ level or "your level" }}</div></div></div></div>
+{% if books %}<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1.25rem;">{% for b in books %}
+<div class="card" style="text-align:center;"><div style="font-size:3.5rem;margin-bottom:.65rem;">{{ b.cover_emoji }}</div>
+<div class="fw-700">{{ b.title }}</div><div class="text-xs text-muted mt-1">{{ b.level or "All levels" }}</div>
+{% if b.description %}<div class="text-sm" style="color:var(--text2);margin-top:.5rem;margin-bottom:1rem;">{{ b.description }}</div>{% endif %}
+{% if b.file_path %}<a href="{{ url_for('serve_upload',filename=b.file_path) }}" class="btn btn-primary btn-sm w-full" style="justify-content:center;" target="_blank">📥 Read / Download</a>
+{% else %}<span class="btn btn-ghost btn-sm w-full" style="justify-content:center;cursor:default;">Coming Soon</span>{% endif %}
+</div>{% endfor %}</div>
+{% else %}<div class="card"><div class="empty-state"><span class="empty-icon">📘</span><div class="empty-title">No books available yet</div></div></div>{% endif %}{% endblock %}

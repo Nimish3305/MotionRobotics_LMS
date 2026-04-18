@@ -1,0 +1,36 @@
+{% extends 'student/base_student.html' %}
+{% block title %}Certificate{% endblock %}
+{% block content %}
+<div class="page-header"><div class="page-title-wrap"><div class="page-icon" style="background:rgba(245,158,11,.12);">🏆</div><div><div class="page-h1">Certificate of Completion</div><div class="page-sub">Your achievements</div></div></div></div>
+{% if certs %}
+{% for c in certs %}
+<div class="card mb-3" style="text-align:center;padding:2.5rem 2rem;border:3px solid var(--warning);position:relative;overflow:hidden;max-width:680px;margin:0 auto 1.5rem;">
+  <div style="position:absolute;top:-30px;right:-30px;font-size:7rem;opacity:.05;">🏆</div>
+  <img src="{{ url_for('static',filename='logo.png') }}" alt="Motion Robotics" style="max-width:165px;margin-bottom:1.25rem;background:#fff;border-radius:6px;padding:4px;">
+  <div style="font-size:.75rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.4rem;">Certificate of Completion</div>
+  <div style="font-size:.95rem;color:var(--text2);margin-bottom:.4rem;">This certifies that</div>
+  <div style="font-family:'Poppins',sans-serif;font-size:2.2rem;font-weight:900;color:var(--primary);margin-bottom:.4rem;">{{ c.student.full_name }}</div>
+  <div style="font-size:.9rem;color:var(--text2);margin-bottom:.7rem;">has successfully completed</div>
+  <span class="level-pill" style="font-size:.95rem;padding:.45rem 1.4rem;margin-bottom:.9rem;display:inline-flex;">🤖 {{ c.level }}</span>
+  <div style="font-size:.82rem;color:var(--text3);margin-bottom:.3rem;">Certificate No: {{ c.cert_number }}</div>
+  <div style="font-size:.82rem;color:var(--text3);margin-bottom:1.25rem;">Issued: {{ c.issued_at.strftime("%B %d, %Y") }} · By: {{ c.issued_by.full_name }}</div>
+  <button onclick="window.print()" class="btn btn-warning">🖨️ Print Certificate</button>
+</div>{% endfor %}
+{% else %}
+<div class="card" style="max-width:560px;margin:0 auto;text-align:center;padding:2.75rem 2rem;">
+  <div style="font-size:3.5rem;margin-bottom:.9rem;">🏆</div>
+  <h3 style="margin-bottom:.45rem;">No Certificates Yet</h3>
+  <p class="text-muted mb-3" style="font-size:.9rem;">Certificates are issued by the Super Admin upon completing all experiments and passing the level exam.</p>
+  <div class="card mb-3" style="background:var(--bg3);text-align:left;padding:1.1rem;">
+    <div class="fw-700 mb-2 text-sm">Requirements:</div>
+    <div style="display:flex;flex-direction:column;gap:.42rem;">
+      <div style="display:flex;align-items:center;gap:.72rem;font-size:.85rem;"><span>{% if approved>=total_exp and total_exp>0 %}✅{% else %}⭕{% endif %}</span>Complete all {{ total_exp }} experiments ({{ approved }} done)</div>
+      <div style="display:flex;align-items:center;gap:.72rem;font-size:.85rem;"><span>{% if passed_exams>0 %}✅{% else %}⭕{% endif %}</span>Pass the level exam</div>
+      <div style="display:flex;align-items:center;gap:.72rem;font-size:.85rem;"><span>⭕</span>Super Admin approves &amp; issues certificate</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+    <a href="{{ url_for('student_experiments') }}" class="btn btn-primary">🔬 Experiments</a>
+    <a href="{{ url_for('student_exams') }}" class="btn btn-outline">📝 Take Exam</a>
+  </div>
+</div>{% endif %}{% endblock %}

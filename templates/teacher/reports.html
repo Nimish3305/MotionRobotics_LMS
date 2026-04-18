@@ -1,0 +1,19 @@
+{% extends 'teacher/base_teacher.html' %}
+{% block title %}Reports — {{ cls.name }}{% endblock %}
+{% block content %}
+<div class="mb-2"><a href="{{ url_for('teacher_dashboard') }}" class="btn btn-ghost btn-sm">← Dashboard</a></div>
+<div class="page-header"><div class="page-title-wrap"><div class="page-icon" style="background:rgba(14,165,233,.12);">📊</div><div><div class="page-h1">{{ cls.name }} — Reports</div><div class="page-sub">Student experiment progress</div></div></div></div>
+<div class="card" style="padding:0;"><div class="table-wrap"><table>
+  <thead><tr><th>Student</th><th>Experiment</th><th>Status</th><th>Submitted</th><th>Actions</th></tr></thead>
+  <tbody>{% for p in progress %}
+  <tr>
+    <td class="fw-700 text-sm">{{ p.student.full_name }}</td>
+    <td class="text-sm">EXP {{ p.experiment.exp_number }}: {{ p.experiment.title }}</td>
+    <td><span class="badge {% if p.status=='approved' %}badge-success{% elif p.status=='pending' %}badge-warning{% else %}badge-danger{% endif %}">{{ p.status.title() }}</span></td>
+    <td class="text-xs text-muted">{{ p.submitted_at.strftime("%b %d, %Y") }}</td>
+    <td>{% if p.status=='pending' %}<div style="display:flex;gap:.35rem;">
+      <form method="POST" action="{{ url_for('teacher_approve_progress', pid=p.id) }}"><button class="btn btn-success btn-sm">✅</button></form>
+      <form method="POST" action="{{ url_for('teacher_reject_progress', pid=p.id) }}"><button class="btn btn-danger btn-sm">❌</button></form>
+    </div>{% else %}—{% endif %}</td>
+  </tr>{% else %}<tr><td colspan="5" style="text-align:center;padding:2.5rem;color:var(--text3);">No submissions yet</td></tr>{% endfor %}
+  </tbody></table></div></div>{% endblock %}

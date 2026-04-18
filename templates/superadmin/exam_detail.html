@@ -1,0 +1,46 @@
+{% extends 'superadmin/base_sa.html' %}
+{% block title %}{{ exam.title }}{% endblock %}
+{% block page_title %}✏️ Edit Exam{% endblock %}
+{% block content %}
+<div style="display:flex;gap:1rem;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap;">
+  <a href="{{ url_for('sa_exams') }}" class="btn btn-ghost btn-sm">← Exams</a>
+  <span class="badge {% if exam.status=='published' %}badge-success{% else %}badge-gray{% endif %}">{{ '✅ Published' if exam.status=='published' else '📝 Draft' }}</span>
+  <span class="text-muted text-sm">{{ exam.questions|length }} questions · ⏱️ {{ exam.time_limit }} min · 🎯 {{ exam.passing_score }}%</span>
+  <form method="POST" action="{{ url_for('sa_publish_exam', eid=exam.id) }}" style="margin-left:auto;">
+    <button class="btn {% if exam.status=='published' %}btn-warning{% else %}btn-success{% endif %} btn-sm">{{ '🔴 Unpublish' if exam.status=='published' else '🟢 Publish' }}</button>
+  </form>
+</div>
+<div class="grid-2" style="align-items:start;">
+  <div>
+    <div class="fw-700 mb-2">📋 Questions ({{ exam.questions|length }})</div>
+    {% if exam.questions %}
+    <div style="display:flex;flex-direction:column;gap:.75rem;">
+      {% for q in exam.questions|sort(attribute='order_index') %}
+      <div class="card" style="padding:1.1rem;">
+        <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.5rem;">
+          <div style="width:26px;height:26px;background:var(--primary);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.75rem;flex-shrink:0;">{{ loop.index }}</div>
+          <div class="fw-700 text-sm">{{ q.question_text }}</div>
+        </div>
+        {% for opt in (q.options_json|from_json) %}
+        <div style="padding:.3rem .7rem;border-radius:var(--radius-sm);font-size:.8rem;margin-top:.25rem;background:{% if opt==q.correct %}var(--flash-success-bg){% else %}var(--bg3){% endif %};color:{% if opt==q.correct %}var(--flash-success-c){% else %}var(--text2){% endif %};">{% if opt==q.correct %}✅ {% endif %}{{ opt }}</div>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="card"><div class="empty-state" style="padding:1.5rem;"><span class="empty-icon">❓</span><div class="empty-desc">No questions yet</div></div></div>
+    {% endif %}
+  </div>
+  <div class="card" style="position:sticky;top:calc(var(--topbar-h)+1rem);">
+    <div class="fw-700 mb-2">➕ Add Question</div>
+    <form method="POST" action="{{ url_for('sa_add_question', eid=exam.id) }}">
+      <div class="form-group"><label class="form-label">Question *</label><textarea name="question_text" class="form-control" rows="3" required></textarea></div>
+      {% for i in range(1,5) %}
+      <div class="form-group"><label class="form-label">Option {{ 'ABCD'[i-1] }}{% if i<=2 %} *{% endif %}</label><input type="text" name="opt_{{ i }}" class="form-control" placeholder="Option {{ 'ABCD'[i-1] }}" {% if i<=2 %}required{% endif %}></div>
+      {% endfor %}
+      <div class="form-group"><label class="form-label">✅ Correct Answer *</label><input type="text" name="correct_answer" class="form-control" required></div>
+      <button class="btn btn-primary w-full" style="justify-content:center;">➕ Add</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

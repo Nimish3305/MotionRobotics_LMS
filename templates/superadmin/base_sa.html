@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block sidebar_nav %}
+<a href="{{ url_for('sa_dashboard') }}"    class="nav-link {% if request.endpoint=='sa_dashboard' %}active{% endif %}"><span class="icon">🏠</span> Dashboard</a>
+<a href="{{ url_for('sa_institutes') }}"   class="nav-link {% if 'sa_institute' in request.endpoint %}active{% endif %}"><span class="icon">🏫</span> Institutes</a>
+<a href="{{ url_for('sa_users') }}"        class="nav-link {% if request.endpoint=='sa_users' %}active{% endif %}"><span class="icon">👥</span> All Users</a>
+<a href="{{ url_for('sa_courses') }}"      class="nav-link {% if request.endpoint=='sa_courses' %}active{% endif %}"><span class="icon">🔬</span> Courses</a>
+<a href="{{ url_for('sa_exams') }}"        class="nav-link {% if 'sa_exam' in request.endpoint %}active{% endif %}"><span class="icon">📝</span> Exams</a>
+<a href="{{ url_for('sa_certificates') }}" class="nav-link {% if request.endpoint=='sa_certificates' %}active{% endif %}"><span class="icon">🏆</span> Certificates</a>
+<a href="{{ url_for('sa_reports') }}"      class="nav-link {% if request.endpoint=='sa_reports' %}active{% endif %}"><span class="icon">📊</span> Reports</a>
+<a href="{{ url_for('sa_settings') }}"     class="nav-link {% if request.endpoint=='sa_settings' %}active{% endif %}"><span class="icon">⚙️</span> Settings</a>
+{% endblock %}
+{% block content %}{% endblock %}

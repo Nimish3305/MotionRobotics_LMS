@@ -1,0 +1,37 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Exams{% endblock %}
+{% block page_title %}📝 Exams{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-title-wrap">
+    <div class="page-icon si-red">📝</div>
+    <div><div class="page-h1">Exams</div><div class="page-sub">Assessments for your institute's levels</div></div>
+  </div>
+</div>
+<div class="stats-row">
+  <div class="stat-card"><div class="stat-icon" style="background:rgba(239,68,68,.12);">📝</div><div><div class="stat-number" data-count="{{ total_exams }}">{{ total_exams }}</div><div class="stat-label">Total Exams</div></div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:rgba(16,185,129,.12);">✅</div><div><div class="stat-number" data-count="{{ completed }}">{{ completed }}</div><div class="stat-label">Attempts</div></div></div>
+</div>
+{% if exams %}
+<div style="display:flex;flex-direction:column;gap:.6rem;">
+  {% for e in exams %}
+  <div class="item-row">
+    <div class="item-icon si-red">📝</div>
+    <div class="item-info">
+      <div class="item-title">{{ e.title }}</div>
+      <div class="item-meta">⏱️ {{ e.time_limit }} min · ❓ {{ e.questions|length }} questions · 🎯 {{ e.passing_score }}%</div>
+    </div>
+    <span class="badge {% if e.status=='published' %}badge-success{% else %}badge-gray{% endif %}">{{ '✅ Published' if e.status=='published' else '📝 Draft' }}</span>
+    <div class="item-actions">
+      <a href="{{ url_for('admin_exam_detail', eid=e.id) }}" class="btn btn-outline btn-sm">✏️ Edit</a>
+      <form method="POST" action="{{ url_for('admin_publish_exam', eid=e.id) }}">
+        <button class="btn {% if e.status=='published' %}btn-warning{% else %}btn-success{% endif %} btn-sm" type="submit">{{ '🔴 Unpublish' if e.status=='published' else '🟢 Publish' }}</button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card"><div class="empty-state"><span class="empty-icon">📝</span><div class="empty-title">No exams available</div><div class="empty-desc">Exams are created by Super Admin. Contact them to add exams for your levels.</div></div></div>
+{% endif %}
+{% endblock %}

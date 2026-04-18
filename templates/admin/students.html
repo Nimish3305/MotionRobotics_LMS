@@ -1,0 +1,63 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Students{% endblock %}{% block page_title %}👤 Students{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-title-wrap"><div class="page-icon" style="background:rgba(236,72,153,.12);">👤</div><div><div class="page-h1">Students</div><div class="page-sub">Manage student accounts</div></div></div>
+  <div style="display:flex;gap:.5rem;"><button class="btn btn-outline" onclick="openModal('bulkStudentModal')">📤 Bulk Import</button><button class="btn btn-primary" onclick="openModal('addStudentModal')">+ Add Student</button></div>
+</div>
+<div class="stats-row">
+  <div class="stat-card"><div class="stat-icon" style="background:rgba(236,72,153,.12);">👤</div><div><div class="stat-number" data-count="{{ total_students }}">{{ total_students }}</div><div class="stat-label">Total Students</div></div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:rgba(79,70,229,.12);">📚</div><div><div class="stat-number" data-count="{{ classes_count }}">{{ classes_count }}</div><div class="stat-label">Classes</div></div></div>
+</div>
+{% if students %}<div style="display:flex;flex-direction:column;gap:.6rem;">
+{% for s in students %}
+<div class="item-row">
+  <div class="avatar" style="background:{{ s.avatar_color }}">{{ (s.full_name or '?')[0].upper() }}</div>
+  <div class="item-info"><div class="item-title">{{ s.full_name }}</div>
+  <div class="item-meta">{% if s.roll_number %}<span class="badge badge-sky" style="margin-right:.35rem;">{{ s.roll_number }}</span>{% endif %}📧 {{ s.email }}</div>
+  {% for sc in s.student_classes %}<div class="item-meta" style="margin-top:.18rem;"><span class="badge badge-primary">{{ sc.cls.name }}</span>{% if sc.cls.robotics_level %} <span class="badge badge-purple">{{ sc.cls.robotics_level.split(": ")[1] }}</span>{% endif %}</div>{% endfor %}</div>
+  <form method="POST" action="{{ url_for('admin_delete_student', sid=s.id) }}" data-confirm="Delete {{ s.full_name }}?"><button class="btn btn-icon btn-ghost">🗑️</button></form>
+</div>{% endfor %}</div>
+{% else %}<div class="card"><div class="empty-state"><span class="empty-icon">👤</span><div class="empty-title">No students yet</div></div></div>{% endif %}
+<div class="modal-overlay hidden" id="addStudentModal"><div class="modal modal-lg">
+  <div class="modal-header"><div class="modal-title">+ Add Student</div><button class="modal-close" onclick="closeModal('addStudentModal')">×</button></div>
+  <form method="POST" action="{{ url_for('admin_add_student') }}">
+    <div class="grid-2">
+      <div class="form-group"><label class="form-label">Full Name *</label><input type="text" name="full_name" class="form-control" required></div>
+      <div class="form-group"><label class="form-label">Email *</label><input type="email" name="email" class="form-control" required></div>
+      <div class="form-group"><label class="form-label">Password *</label><input type="password" name="password" class="form-control" required minlength="6"></div>
+      <div class="form-group"><label class="form-label">Roll Number *</label><input type="text" name="roll_number" class="form-control" required placeholder="e.g. STU001"></div>
+      <div class="form-group"><label class="form-label">Class *</label><select name="class_id" class="form-control" required><option value="">Select class…</option>{% for c in classes %}<option value="{{ c.id }}">{{ c.name }}{% if c.robotics_level %} ({{ c.robotics_level.split(": ")[1] }}){% endif %}</option>{% endfor %}</select></div>
+    </div>
+    <div class="card mb-2" style="background:var(--bg3);border-left:4px solid var(--secondary);padding:.8rem 1rem;"><div class="fw-700 text-sm" style="color:var(--secondary);">ℹ️ Program Auto-Assignment</div><div class="text-xs text-muted mt-1">The robotics program will be automatically assigned based on the class level.</div></div>
+    <div style="display:flex;gap:.75rem;"><button class="btn btn-primary">+ Add Student</button><button class="btn btn-ghost" type="button" onclick="closeModal('addStudentModal')">Cancel</button></div>
+  </form>
+</div></div>
+<!-- Bulk Student Modal -->
+<div class="modal-overlay hidden" id="bulkStudentModal">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-header"><div class="modal-title">📤 Bulk Import Students</div><button class="modal-close" onclick="closeModal('bulkStudentModal')">×</button></div>
+    <form method="POST" action="{{ url_for('admin_bulk_students') }}" enctype="multipart/form-data">
+      <div class="card" style="background:var(--bg3);padding:.85rem;margin-bottom:1rem;font-size:.82rem;color:var(--text2);">CSV/XLSX columns: <code>full_name, email, password, roll_number</code></div>
+      <div class="form-group"><label class="form-label">Assign to Class</label>
+        <select name="class_id" class="form-control"><option value="">No class</option>{% for c in classes %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></div>
+      <div class="form-group"><label class="form-label">Upload File (.csv or .xlsx)</label><input type="file" name="bulk_file" class="form-control" accept=".csv,.xlsx,.xls" required></div>
+      <div style="display:flex;gap:.75rem;"><button class="btn btn-primary" type="submit">📤 Import</button><button class="btn btn-ghost" type="button" onclick="closeModal('bulkStudentModal')">Cancel</button></div>
+    </form>
+  </div>
+</div>
+<!-- Reset Password Modal -->
+<div class="modal-overlay hidden" id="resetModal">
+  <div class="modal"><div class="modal-header"><div class="modal-title" id="resetTitle">🔑 Reset Password</div><button class="modal-close" onclick="closeModal('resetModal')">×</button></div>
+    <form method="POST" id="resetForm">
+      <div class="form-group"><label class="form-label">New Password *</label><input type="password" name="new_password" class="form-control" required minlength="6"></div>
+      <div style="display:flex;gap:.75rem;"><button class="btn btn-primary" type="submit">🔑 Reset</button><button class="btn btn-ghost" type="button" onclick="closeModal('resetModal')">Cancel</button></div>
+    </form>
+  </div>
+</div>
+{% block scripts %}
+<script>
+function filterStudents(q){document.querySelectorAll('.s-row').forEach(r=>{r.style.display=r.dataset.search.includes(q.toLowerCase())?'':'none';});}
+function openResetModal(uid,name){document.getElementById('resetTitle').textContent='🔑 Reset: '+name;document.getElementById('resetForm').action='/admin/students/'+uid+'/reset-password';openModal('resetModal');}
+</script>
+{% endblock %}

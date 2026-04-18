@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block sidebar_nav %}
+<a href="{{ url_for('admin_dashboard') }}"  class="nav-link {% if request.endpoint=='admin_dashboard' %}active{% endif %}"><span class="icon">🏠</span> Dashboard</a>
+<a href="{{ url_for('admin_classes') }}"    class="nav-link {% if request.endpoint=='admin_classes' %}active{% endif %}"><span class="icon">📚</span> Classes</a>
+<a href="{{ url_for('admin_teachers') }}"   class="nav-link {% if request.endpoint=='admin_teachers' %}active{% endif %}"><span class="icon">🎓</span> Teachers</a>
+<a href="{{ url_for('admin_students') }}"   class="nav-link {% if request.endpoint=='admin_students' %}active{% endif %}"><span class="icon">👤</span> Students</a>
+<a href="{{ url_for('admin_courses') }}"    class="nav-link {% if request.endpoint=='admin_courses' %}active{% endif %}"><span class="icon">🔬</span> Courses</a>
+<a href="{{ url_for('admin_exams') }}"      class="nav-link {% if 'admin_exam' in request.endpoint %}active{% endif %}"><span class="icon">📝</span> Exams</a>
+<a href="{{ url_for('admin_reports') }}"    class="nav-link {% if request.endpoint=='admin_reports' %}active{% endif %}"><span class="icon">📊</span> Reports</a>
+<a href="{{ url_for('admin_settings') }}"   class="nav-link {% if request.endpoint=='admin_settings' %}active{% endif %}"><span class="icon">⚙️</span> Settings</a>
+{% endblock %}
+{% block content %}{% endblock %}

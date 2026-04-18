@@ -1,0 +1,26 @@
+{% extends 'student/base_student.html' %}
+{% block title %}Dashboard — Student{% endblock %}
+{% block content %}
+<div class="welcome-banner">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+    <div>
+      <h2 class="welcome-h2">Welcome, {{ current_user.full_name.split()[0] if current_user.full_name else current_user.username }}! 👋</h2>
+      <div class="welcome-sub">{{ current_user.institute.name if current_user.institute else "" }}{% if cls %} · {{ cls.name }}{% endif %}</div>
+      {% if level %}<div class="welcome-tag">🤖 {{ level }}</div>{% endif %}
+    </div>
+    {% if certs %}<div style="text-align:right;"><div style="font-size:2rem;">🏆</div><div class="text-xs" style="color:rgba(255,255,255,.8);">{{ certs|length }} Certificate{{ "s" if certs|length!=1 }}</div></div>{% endif %}
+  </div>
+</div>
+<div class="stats-row">
+  <div class="stat-card"><div class="stat-icon" style="background:rgba(79,70,229,.12);">🔬</div><div><div class="stat-number" data-count="{{ total_exp }}">{{ total_exp }}</div><div class="stat-label">Total Experiments</div></div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:rgba(16,185,129,.12);">🔓</div><div><div class="stat-number" data-count="{{ unlocked }}">{{ unlocked }}</div><div class="stat-label">Unlocked</div></div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:rgba(16,185,129,.12);">✅</div><div><div class="stat-number" data-count="{{ approved }}">{{ approved }}</div><div class="stat-label">Approved</div></div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:rgba(245,158,11,.12);">⏳</div><div><div class="stat-number" data-count="{{ pending }}">{{ pending }}</div><div class="stat-label">Pending</div></div></div>
+</div>
+<div class="card mb-3"><div class="flex-between mb-2"><div class="fw-700">📈 Level Progress</div><span class="text-sm text-muted">{{ progress_pct }}%</span></div>
+<div class="progress-wrap" style="height:12px;"><div class="progress-fill" data-pct="{{ progress_pct }}" style="width:0%;"></div></div>
+<div class="text-xs text-muted mt-1">{{ approved }} of {{ total_exp }} experiments approved</div></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem;">
+  {% for href,icon,title,sub in [(url_for('student_experiments'),'🔬','Experiments','Video tutorials'),(url_for('student_books'),'📘','Digital Books','Study materials'),(url_for('student_exams'),'📝','Examination','Take your exam'),(url_for('student_results'),'📊','Results','View scores'),(url_for('student_certificate'),'🏆','Certificate','Your achievement')] %}
+  <a href="{{ href }}" style="text-decoration:none;"><div class="card" style="text-align:center;cursor:pointer;"><div style="font-size:2.2rem;margin-bottom:.4rem;">{{ icon }}</div><div class="fw-700 text-sm">{{ title }}</div><div class="text-xs text-muted mt-1">{{ sub }}</div></div></a>{% endfor %}
+</div>{% endblock %}
